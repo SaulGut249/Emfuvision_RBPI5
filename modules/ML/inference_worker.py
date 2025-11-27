@@ -52,7 +52,7 @@ class InferWorker(QObject):
 
 
     def __init__(self,
-        model: str = "yolo11s_full_integer_quant_edgetpu.tflite",
+        model: str = "yolo11m_full_integer_quant_edgetpu.tflite",
         threshold: float = 0.4, 
         nms_iou: float = 0.5,
         
