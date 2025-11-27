@@ -6,7 +6,7 @@ __pycache__/
 **/__pycache__/
 Resources/heavy
 prod-ca-2021.crt
-
+benchmark_merge.py
 modules/UI/wm_test.py
 modules/DB/db_test.py
 modules/DB/db_test2.py

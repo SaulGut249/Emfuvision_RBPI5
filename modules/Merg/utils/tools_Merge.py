@@ -33,17 +33,24 @@ def dinamicMask(mask: np.ndarray = None,
     # param [1] beta cuánto “blanqueas” zonas sin detecciones
     # param [2] decay decaimiento suave global
     H, W =  size
-    mask *= param [2] # Decaimiento general para que el pasado no pese demasiado
-    mask += param [1] # Empezamos con una pequeña subida en todas partes (efecto “sumar fuera de boxes”)
+    
+    # Optimized decay and global increase using addWeighted
+    # mask = mask * param[2] + param[1]
+    # Equivalent to: mask * param[2] + mask * 0 + param[1]
+    mask = cv2.addWeighted(mask, param[2], mask, 0, param[1])
+    
     for det in inferens:
         box = offset(box = det["bbox"],offset = -5)
-        x1 = max(0, min(W-5, box[0]))
-        x2 = max(0, min(W-5, box[2]))
-        y1 = max(0, min(H-5, box[1]))
-        y2 = max(0, min(H-5, box[3]))
+        x1 = max(0, min(W-5, int(box[0])))
+        x2 = max(0, min(W-5, int(box[2])))
+        y1 = max(0, min(H-5, int(box[1])))
+        y2 = max(0, min(H-5, int(box[3])))
         # Dentro del box restas → acercas a 0
         mask[y1:y2, x1:x2] -= param [0]
+        
     np.clip(mask, 0.0, 1.0, out=mask)
     # Opcional: suavizado para evitar bordes muy duros
-    mask = cv2.GaussianBlur(mask, (0, 0), 3)
+    # Replaced GaussianBlur with blur (Box Filter) for performance
+    # Kernel size (9,9) approximates the previous sigma=3 blur
+    mask = cv2.blur(mask, (9, 9))
     return mask
